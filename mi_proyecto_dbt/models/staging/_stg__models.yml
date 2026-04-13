@@ -1,0 +1,91 @@
+version: 2
+
+models:
+  - name: stg_pokemon
+    description: "Datos de Pokemon limpiados desde la API"
+    columns:
+      - name: pokemon_id
+        description: "ID único del Pokemon"
+        tests:
+          - unique
+          - not_null
+
+      - name: pokemon_name
+        description: "Nombre del Pokemon"
+        tests:
+          - not_null
+
+      - name: height
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 10000
+
+      - name: weight
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 10000
+
+  - name: stg_github__commits
+    description: "Commits del repositorio limpiados desde GitHub via Airbyte"
+    columns:
+      - name: commit_sha
+        description: "Hash SHA único del commit"
+        tests:
+          - unique
+          - not_null
+
+      - name: author_name
+        description: "Nombre del autor del commit"
+        tests:
+          - not_null
+
+      - name: committed_at
+        description: "Fecha y hora del commit"
+        tests:
+          - not_null
+
+      - name: comment_count
+        description: "Número de comentarios del commit"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+  - name: stg_github__pull_requests
+    description: "Pull requests del repositorio limpiados desde GitHub via Airbyte"
+    columns:
+      - name: pr_id
+        description: "ID único del pull request"
+        tests:
+          - unique
+          - not_null
+
+      - name: pr_number
+        description: "Número del pull request"
+        tests:
+          - unique
+          - not_null
+
+      - name: pr_state
+        description: "Estado del pull request (open/closed)"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['open', 'closed']
+
+      - name: author_login
+        description: "Login del autor del pull request"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_value_lengths_to_be_between:
+              min_value: 1
+              max_value: 100
+
+      - name: created_at
+        description: "Fecha de creación del pull request"
+        tests:
+          - not_null

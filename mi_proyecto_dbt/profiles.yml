@@ -1,0 +1,12 @@
+mi_proyecto_dbt:
+  outputs:
+    dev:
+      type: duckdb
+      path: "md:airbyte_curso"
+      extensions:
+        - motherduck
+      motherduck_token: "{{ env_var('MOTHERDUCK_TOKEN') }}"
+      attach:
+        - path: "md:my_db"
+          alias: my_db
+  target: dev

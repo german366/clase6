@@ -1,0 +1,19 @@
+
+version: 2
+
+sources:
+  - name: raw
+    database: my_db
+    schema: main
+    tables:
+      - name: pokemon
+        description: "Datos crudos de Pokémon cargados desde PokeAPI via Airbyte"
+
+  - name: github
+    database: my_db
+    schema: main
+    tables:
+      - name: commits
+        description: "Commits del repositorio cargados desde GitHub via Airbyte"
+      - name: pull_requests
+        description: "Pull requests del repositorio cargados desde GitHub via Airbyte"

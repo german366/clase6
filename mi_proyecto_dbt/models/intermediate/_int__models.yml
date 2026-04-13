@@ -1,0 +1,107 @@
+version: 2
+
+models:
+  - name: int_pokemon_with_types
+    description: >
+      Enriquece los datos de staging extrayendo los tipos primario y secundario
+      del campo JSON 'types'. Sirve como base para el mart analítico de Pokémon.
+    columns:
+      - name: pokemon_id
+        description: "ID único del Pokémon, heredado de stg_pokemon."
+        tests:
+          - unique
+          - not_null
+
+      - name: pokemon_name
+        description: "Nombre del Pokémon en minúsculas, tal como devuelve la PokeAPI."
+        tests:
+          - not_null
+
+      - name: height
+        description: "Altura del Pokémon en decímetros (unidad original de la API)."
+        tests:
+          - not_null
+
+      - name: weight
+        description: "Peso del Pokémon en hectogramos (unidad original de la API)."
+        tests:
+          - not_null
+
+      - name: base_experience
+        description: "Experiencia base que otorga el Pokémon al ser derrotado."
+
+      - name: type_primary
+        description: "Tipo principal del Pokémon (ej. fire, water, grass). Extraído de types[0]."
+        tests:
+          - not_null
+
+      - name: type_secondary
+        description: "Tipo secundario del Pokémon si lo tiene (ej. flying). NULL si es monotipo."
+
+  - name: int_github__pr_summary
+    description: >
+      Enriquece los pull requests con métricas calculadas: si fue mergeado,
+      horas hasta el cierre y commits que el autor hizo ese mismo día en el repo.
+      Une stg_github__pull_requests con stg_github__commits.
+    columns:
+      - name: pr_id
+        description: "ID único del pull request en GitHub."
+        tests:
+          - unique
+          - not_null
+
+      - name: pr_number
+        description: "Número secuencial del PR dentro del repositorio."
+        tests:
+          - not_null
+
+      - name: pr_title
+        description: "Título del pull request tal como fue escrito por el autor."
+
+      - name: pr_state
+        description: "Estado actual del PR: 'open' o 'closed'."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['open', 'closed']
+
+      - name: author_login
+        description: "Username de GitHub del autor del PR."
+        tests:
+          - not_null
+
+      - name: base_branch
+        description: "Rama destino del PR (ej. main, develop)."
+
+      - name: repository_name
+        description: "Nombre del repositorio al que pertenece el PR."
+        tests:
+          - not_null
+
+      - name: created_at
+        description: "Fecha y hora de creación del PR."
+        tests:
+          - not_null
+
+      - name: merged_at
+        description: "Fecha y hora en que el PR fue mergeado. NULL si no fue mergeado."
+
+      - name: closed_at
+        description: "Fecha y hora de cierre del PR. NULL si sigue abierto."
+
+      - name: is_merged
+        description: "Booleano true si el PR fue mergeado, false si fue cerrado sin merge."
+        tests:
+          - not_null
+
+      - name: hours_to_close
+        description: >
+          Horas transcurridas entre la creación y el cierre/merge del PR.
+          NULL si el PR sigue abierto.
+
+      - name: commits_del_autor_ese_dia
+        description: >
+          Total de commits que el autor hizo en el mismo repositorio
+          el día en que creó el PR. Útil para medir carga de trabajo simultánea.
+        tests:
+          - not_null

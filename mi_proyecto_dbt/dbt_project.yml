@@ -1,0 +1,28 @@
+
+name: 'mi_proyecto_dbt'
+version: '1.0.0'
+profile: 'mi_proyecto_dbt'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  mi_proyecto_dbt:
+    staging:
+      +materialized: view
+      +schema: main
+    intermediate:
+      +materialized: view
+      +schema: main
+    marts:
+      +materialized: table
+      +schema: main
+

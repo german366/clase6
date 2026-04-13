@@ -1,0 +1,102 @@
+version: 2
+
+models:
+  - name: obt_pokemon
+    description: >
+      One Big Table analítica de Pokémon. Consolida datos de staging e intermediate
+      añadiendo la clasificación power_tier según la experiencia base.
+      Capa final para consumo por dashboards o análisis exploratorio.
+    columns:
+      - name: pokemon_id
+        description: "ID único del Pokémon. Clave primaria de la tabla."
+        tests:
+          - unique
+          - not_null
+
+      - name: pokemon_name
+        description: "Nombre del Pokémon en minúsculas."
+        tests:
+          - not_null
+
+      - name: height
+        description: "Altura en decímetros."
+        tests:
+          - not_null
+
+      - name: weight
+        description: "Peso en hectogramos."
+        tests:
+          - not_null
+
+      - name: base_experience
+        description: "Experiencia base que otorga el Pokémon al ser derrotado en combate."
+
+      - name: type_primary
+        description: "Tipo principal del Pokémon (ej. fire, water, psychic)."
+        tests:
+          - not_null
+
+      - name: type_secondary
+        description: "Tipo secundario si existe. NULL para Pokémon de un solo tipo."
+
+      - name: power_tier
+        description: >
+          Clasificación de poder calculada a partir de base_experience:
+          'Legendary' (>= 200), 'Strong' (>= 100), 'Normal' (< 100).
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Legendary', 'Strong', 'Normal']
+
+  - name: obt_github__actividad
+    description: >
+      One Big Table analítica de actividad por autor en GitHub.
+      Agrega commits y PRs por autor y repositorio, calculando métricas de productividad
+      y asignando un nivel de actividad. Capa final para consumo analítico.
+    columns:
+      - name: author_login
+        description: "Username de GitHub del autor. Parte de la clave compuesta (author + repo)."
+        tests:
+          - not_null
+
+      - name: repository_name
+        description: "Nombre del repositorio. Parte de la clave compuesta (author + repo)."
+        tests:
+          - not_null
+
+      - name: total_commits
+        description: "Total de commits realizados por el autor en el repositorio."
+        tests:
+          - not_null
+
+      - name: total_prs
+        description: "Total de pull requests abiertos por el autor en el repositorio."
+        tests:
+          - not_null
+
+      - name: prs_mergeados
+        description: "Cantidad de PRs del autor que fueron efectivamente mergeados."
+        tests:
+          - not_null
+
+      - name: promedio_horas_cierre
+        description: >
+          Promedio de horas entre la apertura y el cierre/merge de los PRs del autor.
+          0 si no tiene PRs cerrados.
+        tests:
+          - not_null
+
+      - name: primer_commit
+        description: "Fecha y hora del primer commit del autor en el repositorio."
+
+      - name: ultimo_commit
+        description: "Fecha y hora del commit más reciente del autor en el repositorio."
+
+      - name: nivel_actividad
+        description: >
+          Clasificación de actividad basada en total_commits:
+          'Muy activo' (>= 50), 'Activo' (>= 20), 'Moderado' (>= 5), 'Bajo' (< 5).
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Muy activo', 'Activo', 'Moderado', 'Bajo']
